@@ -1,8 +1,71 @@
 ## 安装和使用说明：
 
-将此存储库直接下载到 “C:\Program Files\Windows_Proxy_Toggler” 文件夹中。
-双击“C:\Program Files\Windows_Proxy_Toggler\toggle_proxy_on_off.vbs”文件以运行它。它会自动在您的开始菜单上创建一个“代理开-关”快捷文件，并带有相应的图标来指示代理是打开还是关闭。
-只需直接点击“Aproxy”快捷方式即可打开和关闭系统代理！
+1. 将此存储库直接下载到 “C:\Program Files\Windows_Proxy_Toggler” 文件夹中。
+2. 双击 “C:\Program Files\Windows_Proxy_Toggler\toggle_proxy_on_off.vbs” 运行一次。
+   它会自动：
+   - 在开始菜单创建 “Aproxy” 快捷方式；
+   - 在“启动”文件夹创建开机自启项，登录后自动启动托盘程序；
+   - 启动常驻托盘图标，实时显示真实的代理开关状态。
+3. 之后直接点击 “Aproxy” 快捷方式即可打开和关闭系统代理，也可以直接操作托盘图标。
+
+## 托盘图标（常驻）
+
+托盘程序由 `tray_proxy_toggler.ps1` 实现，登录后隐藏运行，不会弹出控制台窗口。
+
+- 托盘图标会每隔几秒读取一次真实的 `ProxyEnable` 注册表值。无论你是点击快捷方式、
+  重启电脑，还是在 Windows 设置/其他代理软件里修改了代理，托盘图标都会自动同步。
+- **单击托盘图标**：直接打开/关闭代理（快速双击也只会切换一次，不会来回翻转）。
+- **右键菜单**：
+  - 打开代理 / 关闭代理（根据当前状态变化）
+  - 开机时自动打开代理（勾选项，直接写回配置文件）
+  - 应用配置并开启代理（把地址、端口、白名单写入 Windows，并打开代理）
+  - 立即刷新状态
+  - 打开配置文件
+  - 退出
+- 只允许运行一个托盘实例；如果手动“退出”了，再次点击 “Aproxy” 快捷方式即可重新启动。
+- 托盘日志位于 `%APPDATA%\Windows_Proxy_Toggler\tray.log`，仅在出错时写入。
+
+## 配置文件
+
+配置文件位于：`%APPDATA%\Windows_Proxy_Toggler\config.ini`
+（首次运行时自动从安装目录的 `config.ini` 模板复制，可右键托盘图标选择“打开配置文件”）。
+
+```ini
+[Settings]
+; 登录 Windows 时是否自动打开代理：1 = 是，0 = 否（保持上次状态）
+AutoEnableOnStartup=0
+
+; 代理地址和端口（写成 主机:端口），例如 127.0.0.1:7897
+; 留空表示不修改 Windows 里已有的地址/端口
+ProxyServer=127.0.0.1:7897
+
+; 不走代理的白名单，用英文分号 ; 分隔
+; 留空表示不修改 Windows 里已有的白名单
+ProxyOverride=localhost;127.*;10.*;172.16.*;172.17.*;<local>
+
+; “请勿将代理服务器用于本地(Intranet)地址”
+; 1 = 勾选，0 = 取消，留空 = 不修改
+BypassLocal=
+
+; 托盘检查代理状态的间隔（秒），范围 1-60，建议 2-5
+CheckIntervalSeconds=2
+```
+
+编辑保存后，可在托盘右键菜单点击 **“应用配置并开启代理”** 立即写入并打开代理；
+下次点击托盘图标打开代理时，也会自动先把 `ProxyServer` / `ProxyOverride` 写入系统。
+
+## 文件说明
+
+| 文件 | 作用 |
+| --- | --- |
+| `toggle_proxy_on_off.vbs` | 点击快捷方式时切换代理、刷新图标、创建快捷方式/自启项 |
+| `tray_proxy_toggler.ps1` | 常驻托盘程序，负责图标显示、状态同步和右键菜单 |
+| `start_tray.vbs` | 隐藏启动托盘程序，避免弹出 PowerShell 窗口 |
+| `config.ini` | 配置模板（首次运行复制到 `%APPDATA%`） |
+| `icons/on.ico`、`icons/off.ico` | 代理开/关图标 |
+
+> 注意：如果系统限制了 PowerShell 脚本运行，`start_tray.vbs` 已经使用
+> `-ExecutionPolicy Bypass` 启动，无需手动修改系统策略。
 
 ## 特别感谢
 > ElectricRCAircraftGuy：[https://github.com/ElectricRCAircraftGuy/Windows_Proxy_Toggler)
