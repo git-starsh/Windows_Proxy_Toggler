@@ -59,6 +59,7 @@ function Initialize-Config {
 function Read-Config {
     $cfg = [ordered]@{
         AutoEnableOnStartup = $false
+        HideTrayIcon = $false
         CheckIntervalSeconds = 2
         ProxyServer = ''
         ProxyOverride = ''
@@ -79,6 +80,8 @@ function Read-Config {
 
                 if ($key -eq 'autoenableonstartup') {
                     $cfg.AutoEnableOnStartup = ($value -match '^(1|true|yes|on)$')
+                } elseif ($key -eq 'hidetrayicon') {
+                    $cfg.HideTrayIcon = ($value -match '^(1|true|yes|on)$')
                 } elseif ($key -eq 'proxyserver') {
                     $cfg.ProxyServer = $value
                 } elseif ($key -eq 'proxyoverride' -or $key -eq 'proxybypass') {
@@ -302,6 +305,12 @@ function Refresh-TrayState {
         if ($null -ne $script:timer -and $script:timer.Interval -ne $milliseconds) {
             $script:timer.Interval = $milliseconds
         }
+
+        # Show or hide the notification area icon according to HideTrayIcon.
+        $wantVisible = -not $cfg.HideTrayIcon
+        if ($null -ne $script:notifyIcon -and $script:notifyIcon.Visible -ne $wantVisible) {
+            $script:notifyIcon.Visible = $wantVisible
+        }
     } catch {
         Write-Log "Refresh-TrayState failed: $_"
     }
@@ -459,7 +468,6 @@ try {
 
     Refresh-TrayState
     $script:autoItem.Checked = (Read-Config).AutoEnableOnStartup
-    $script:notifyIcon.Visible = $true
 
     [System.Windows.Forms.Application]::Run()
 } catch {
