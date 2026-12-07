@@ -21,6 +21,7 @@
   - 应用配置并开启代理（把地址、端口、白名单写入 Windows，并打开代理）
   - 立即刷新状态
   - 打开配置文件
+  - 卸载本工具（确认后自动删除快捷方式、启动项、配置和程序目录）
   - 退出
 - 只允许运行一个托盘实例；如果手动“退出”了，再次点击 “Aproxy” 快捷方式即可重新启动。
 - 托盘日志位于 `%APPDATA%\Windows_Proxy_Toggler\tray.log`，仅在出错时写入。
@@ -58,6 +59,22 @@ CheckIntervalSeconds=2
 编辑保存后，可在托盘右键菜单点击 **“应用配置并开启代理”** 立即写入并打开代理；
 下次点击托盘图标打开代理时，也会自动先把 `ProxyServer` / `ProxyOverride` 写入系统。
 
+## 卸载
+
+任选一种方式：
+
+1. 右键托盘图标 → **卸载本工具**，确认后会请求管理员权限并自动删除。
+2. 双击安装目录下的 `uninstall.vbs`，确认后自动删除。
+
+卸载会删除：
+
+- 托盘程序和整个安装目录
+- 开始菜单 `Aproxy` 快捷方式
+- 开机启动项
+- `%APPDATA%\Windows_Proxy_Toggler`（配置和日志）
+
+Windows 的系统代理设置（`ProxyEnable` / `ProxyServer` / `ProxyOverride`）不会被修改。
+
 ## 文件说明
 
 | 文件 | 作用 |
@@ -65,6 +82,8 @@ CheckIntervalSeconds=2
 | `toggle_proxy_on_off.vbs` | 点击快捷方式时切换代理、刷新图标、创建快捷方式/自启项 |
 | `tray_proxy_toggler.ps1` | 常驻托盘程序，负责图标显示、状态同步和右键菜单 |
 | `start_tray.vbs` | 隐藏启动托盘程序，避免弹出 PowerShell 窗口 |
+| `uninstall.vbs` | 卸载入口，确认后请求管理员权限 |
+| `uninstall.ps1` | 实际执行删除操作（快捷方式、启动项、配置、程序目录） |
 | `config.ini` | 配置模板（首次运行复制到 `%APPDATA%`） |
 | `icons/on.ico`、`icons/off.ico` | 代理开/关图标 |
 

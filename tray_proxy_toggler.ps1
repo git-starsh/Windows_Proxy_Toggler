@@ -408,6 +408,24 @@ try {
         Refresh-TrayState
     })
 
+    $uninstallItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $uninstallItem.Text = '卸载本工具'
+    $uninstallItem.add_Click({
+        try {
+            $answer = [System.Windows.Forms.MessageBox]::Show(
+                "确定要卸载 Windows_Proxy_Toggler 吗？`r`n`r`n将删除快捷方式、开机启动项、配置文件和程序目录。`r`nWindows 的系统代理设置不会被修改。",
+                '卸载 Windows_Proxy_Toggler',
+                [System.Windows.Forms.MessageBoxButtons]::YesNo,
+                [System.Windows.Forms.MessageBoxIcon]::Question)
+            if ($answer -eq [System.Windows.Forms.DialogResult]::Yes) {
+                $uninstallScript = Join-Path $scriptDir 'uninstall.vbs'
+                Start-Process -FilePath 'wscript.exe' -ArgumentList ('"' + $uninstallScript + '" quiet')
+            }
+        } catch {
+            Write-Log "Uninstall menu failed: $_"
+        }
+    })
+
     $exitItem = New-Object System.Windows.Forms.ToolStripMenuItem
     $exitItem.Text = '退出'
     $exitItem.add_Click({
@@ -429,6 +447,7 @@ try {
     [void]$menu.Items.Add($refreshItem)
     [void]$menu.Items.Add($configItem)
     [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+    [void]$menu.Items.Add($uninstallItem)
     [void]$menu.Items.Add($exitItem)
     $menu.add_Opening({
         try {
