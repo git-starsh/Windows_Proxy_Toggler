@@ -1,12 +1,15 @@
 ## 安装和使用说明：
 
-1. 将此存储库直接下载到 “C:\Program Files\Windows_Proxy_Toggler” 文件夹中。
-2. 双击 “C:\Program Files\Windows_Proxy_Toggler\toggle_proxy_on_off.vbs” 运行一次。
+1. 将整个存储库复制到安装目录，例如 “D:\Program Files\Windows_Proxy_Toggler”。
+   也可以使用其他目录，脚本会自动以所在目录作为安装目录。
+2. 双击安装目录下的 “toggle_proxy_on_off.vbs” 运行一次。
    它会自动：
    - 在开始菜单创建 “Aproxy” 快捷方式；
    - 在“启动”文件夹创建开机自启项，登录后自动启动托盘程序；
    - 启动常驻托盘图标，实时显示真实的代理开关状态。
 3. 之后直接点击 “Aproxy” 快捷方式即可打开和关闭系统代理，也可以直接操作托盘图标。
+   注意：首次运行 `toggle_proxy_on_off.vbs` 会切换一次代理开关；如果只想创建快捷方式和启动托盘，
+   可在命令行运行 `wscript toggle_proxy_on_off.vbs --sync`。
 
 ## 托盘图标（常驻）
 
@@ -84,6 +87,7 @@ Windows 的系统代理设置（`ProxyEnable` / `ProxyServer` / `ProxyOverride`�
 | `start_tray.vbs` | 隐藏启动托盘程序，避免弹出 PowerShell 窗口 |
 | `uninstall.vbs` | 卸载入口，确认后请求管理员权限 |
 | `uninstall.ps1` | 实际执行删除操作（快捷方式、启动项、配置、程序目录） |
+| `.installed` | 安装标记，首次运行时自动生成，用于卸载时识别安装目录 |
 | `config.ini` | 配置模板（首次运行复制到 `%APPDATA%`） |
 | `icons/on.ico`、`icons/off.ico` | 代理开/关图标 |
 

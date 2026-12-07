@@ -36,6 +36,7 @@ installDir = FSO.GetParentFolderName(scriptPath)
 configDir = WSHShell.ExpandEnvironmentStrings("%APPDATA%") & "\Windows_Proxy_Toggler"
 configPath = configDir & "\config.ini"
 
+EnsureInstallMarker
 EnsureConfig
 LoadConfig
 
@@ -57,6 +58,21 @@ End Select
 ' ---------------------------------------------------------------------------
 ' Configuration
 ' ---------------------------------------------------------------------------
+
+' Mark this directory as an installed copy so uninstall.ps1 can tell it apart
+' from the source repository.
+Sub EnsureInstallMarker
+    Dim f
+
+    On Error Resume Next
+    If Not FSO.FileExists(installDir & "\.installed") Then
+        Set f = FSO.CreateTextFile(installDir & "\.installed", True)
+        f.WriteLine "Windows_Proxy_Toggler install marker"
+        f.Close
+    End If
+    Err.Clear
+    On Error GoTo 0
+End Sub
 
 ' Create the per-user config from the shipped template on first run.
 Sub EnsureConfig
@@ -304,7 +320,9 @@ Function IsTrayRunning()
             For Each p In procs
                 cmd = ""
                 cmd = p.CommandLine
-                If InStr(1, cmd, "tray_proxy_toggler.ps1", vbTextCompare) > 0 Then
+                If InStr(1, cmd, "-File", vbTextCompare) > 0 And _
+                   InStr(1, cmd, "tray_proxy_toggler.ps1", vbTextCompare) > 0 And _
+                   InStr(1, cmd, "-Command", vbTextCompare) = 0 Then
                     If InStr(1, cmd, installDir, vbTextCompare) > 0 Then
                         found = True
                     End If
