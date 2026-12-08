@@ -24,6 +24,7 @@
   - 应用配置并开启代理（把地址、端口、白名单写入 Windows，并打开代理）
   - 立即刷新状态
   - 打开配置文件
+  - 重建开始菜单图标和启动项（开始菜单图标被删除后可用它恢复）
   - 卸载本工具（确认后自动删除快捷方式、启动项、配置和程序目录）
   - 退出
 - 只允许运行一个托盘实例；如果手动“退出”了，再次点击 “Aproxy” 快捷方式即可重新启动。
@@ -77,6 +78,18 @@ CheckIntervalSeconds=2
 - `%APPDATA%\Windows_Proxy_Toggler`（配置和日志）
 
 Windows 的系统代理设置（`ProxyEnable` / `ProxyServer` / `ProxyOverride`）不会被修改。
+
+如果卸载失败，日志位于 `%TEMP%\Windows_Proxy_Toggler_uninstall.log`。
+
+## 恢复被删除的开始菜单图标
+
+右键托盘图标 → **重建开始菜单图标和启动项**，会自动重新创建：
+
+- 开始菜单 `Aproxy` 快捷方式（图标随当前代理状态）
+- 开机启动项
+
+如果托盘图标也被隐藏（`HideTrayIcon=1`），可将配置改回 `0`，或直接运行安装目录下的
+`toggle_proxy_on_off.vbs --sync` 来重建快捷方式和启动托盘。
 
 ## 文件说明
 

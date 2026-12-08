@@ -408,6 +408,26 @@ try {
         Refresh-TrayState
     })
 
+    $repairItem = New-Object System.Windows.Forms.ToolStripMenuItem
+    $repairItem.Text = '重建开始菜单图标和启动项'
+    $repairItem.add_Click({
+        try {
+            Update-ShortcutIcon (Get-ProxyState)
+            Ensure-StartupShortcut
+            $shortcutPath = Join-Path ([Environment]::GetFolderPath('Programs')) 'Aproxy.lnk'
+            if (Test-Path -LiteralPath $shortcutPath) {
+                Write-Log 'Shortcuts rebuilt from tray menu.'
+                $script:notifyIcon.ShowBalloonTip(1500, '快捷方式', '已重建开始菜单图标和开机启动项。', [System.Windows.Forms.ToolTipIcon]::Info)
+            } else {
+                Write-Log 'Shortcut rebuild reported missing shortcut.'
+                $script:notifyIcon.ShowBalloonTip(2500, '快捷方式', '重建失败，请检查程序目录是否可读。', [System.Windows.Forms.ToolTipIcon]::Warning)
+            }
+        } catch {
+            Write-Log "Repair shortcuts menu failed: $_"
+            $script:notifyIcon.ShowBalloonTip(2500, '快捷方式', '重建失败，请查看 tray.log。', [System.Windows.Forms.ToolTipIcon]::Warning)
+        }
+    })
+
     $uninstallItem = New-Object System.Windows.Forms.ToolStripMenuItem
     $uninstallItem.Text = '卸载本工具'
     $uninstallItem.add_Click({
@@ -446,6 +466,7 @@ try {
     [void]$menu.Items.Add($applyItem)
     [void]$menu.Items.Add($refreshItem)
     [void]$menu.Items.Add($configItem)
+    [void]$menu.Items.Add($repairItem)
     [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
     [void]$menu.Items.Add($uninstallItem)
     [void]$menu.Items.Add($exitItem)
